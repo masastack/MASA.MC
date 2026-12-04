@@ -5,6 +5,11 @@ namespace Masa.Mc.Infrastructure.Sms.YunMas;
 
 public static class YunMasFailureReasonMapper
 {
+    /// <summary>
+    /// 获取管理端展示用的失败原因。
+    /// 云MAS渠道命中字典：返回「中文说明 [原始错误码]」；未命中字典：返回原始错误码。
+    /// 非云MAS渠道：返回原始内容。空值返回空字符串。
+    /// </summary>
     public static string GetFailureReasonDisplay(string? reason, bool useFailureReasonMapping)
     {
         if (string.IsNullOrWhiteSpace(reason))
@@ -19,7 +24,7 @@ public static class YunMasFailureReasonMapper
         }
 
         return FailureReasonMap.TryGetValue(trimmed, out var description)
-            ? description
+            ? $"{description} [{trimmed}]"
             : trimmed;
     }
 

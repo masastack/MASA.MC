@@ -39,6 +39,7 @@ public class MessageRecordQueryHandler
         var dto = entity.Adapt<MessageRecordDetailDto>();
         await FillContentAsync(entity, dto);
         await FillUserInfo(new List<MessageRecordDto> { dto });
+        FillFailureReasonDisplay(dto);
         query.Result = dto;
     }
 
@@ -59,6 +60,7 @@ public class MessageRecordQueryHandler
         });
         var dtos = resultList.Result.Adapt<List<MessageRecordDto>>();
         await FillUserInfo(dtos);
+        dtos.ForEach(FillFailureReasonDisplay);
         var result = new PaginatedListDto<MessageRecordDto>(resultList.Total, resultList.TotalPages, dtos);
         query.Result = result;
     }
@@ -275,6 +277,12 @@ public class MessageRecordQueryHandler
 
             item.User.FillChannelUserIdentity(item.ChannelUserIdentity, item.Channel.Type);
         }
+    }
+
+    private static void FillFailureReasonDisplay(MessageRecordDto dto)
+    {
+        var isYunMasSms = dto.Channel.Type == ChannelTypes.Sms && dto.Channel.Provider == (int)SmsProviders.YunMas;
+        dto.FailureReason = YunMasFailureReasonMapper.GetFailureReasonDisplay(dto.FailureReason, isYunMasSms);
     }
 
     private string ResolveSmsContent(
