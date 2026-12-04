@@ -5,6 +5,11 @@ namespace Masa.Mc.Service.Admin.Application.ChannelStatistics;
 
 public class ChannelStatisticsQueryHandler
 {
+    /// <summary>
+    /// 失败原因为空时的占位值，不是云MAS错误码，不参与错误码字典翻译。
+    /// </summary>
+    private const string UnknownFailureReason = "Unknown";
+
     private readonly IMcQueryContext _context;
     private readonly IDataFilter _dataFilter;
     private readonly IXlsxExporter _exporter;
@@ -135,18 +140,21 @@ public class ChannelStatisticsQueryHandler
             .Where(x => x.Success == false)
             .Select(x => new
             {
-                FailureReason = string.IsNullOrWhiteSpace(x.FailureReason) ? "Unknown" : x.FailureReason.Trim(),
-                IsAliyunSmsChannel = x.Channel.Type == ChannelTypes.Sms && x.Channel.Provider == (int)SmsProviders.Aliyun
+                FailureReason = string.IsNullOrWhiteSpace(x.FailureReason) ? UnknownFailureReason : x.FailureReason.Trim(),
+                IsAliyunSmsChannel = x.Channel.Type == ChannelTypes.Sms && x.Channel.Provider == (int)SmsProviders.Aliyun,
+                IsYunMasSms = x.Channel.Type == ChannelTypes.Sms && x.Channel.Provider == (int)SmsProviders.YunMas
             })
             .GroupBy(x => new
             {
                 x.FailureReason,
-                x.IsAliyunSmsChannel
+                x.IsAliyunSmsChannel,
+                x.IsYunMasSms
             })
             .Select(g => new
             {
                 g.Key.FailureReason,
                 g.Key.IsAliyunSmsChannel,
+                g.Key.IsYunMasSms,
                 Count = g.LongCount()
             })
             .ToListAsync();
@@ -155,7 +163,9 @@ public class ChannelStatisticsQueryHandler
             .GroupBy(x => x.IsAliyunSmsChannel ? NormalizeFailureReason(x.FailureReason) : x.FailureReason)
             .Select(g => new ChannelFailureReasonOverviewDto
             {
-                FailureReason = g.Key,
+                FailureReason = g.Key != UnknownFailureReason && g.Any(x => x.IsYunMasSms)
+                    ? YunMasFailureReasonMapper.GetFailureReasonDisplay(g.Key, true)
+                    : g.Key,
                 Count = g.Sum(x => x.Count)
             })
             .OrderByDescending(x => x.Count)
@@ -315,7 +325,7 @@ public class ChannelStatisticsQueryHandler
     {
         if (string.IsNullOrWhiteSpace(failureReason))
         {
-            return "Unknown";
+            return UnknownFailureReason;
         }
 
         var colonIndex = failureReason.LastIndexOf(':');
@@ -336,7 +346,7 @@ public class ChannelStatisticsQueryHandler
     {
         if (string.IsNullOrWhiteSpace(failureReason))
         {
-            return (string.Empty, "Unknown");
+            return (string.Empty, UnknownFailureReason);
         }
 
         if (!isYunMasSms)

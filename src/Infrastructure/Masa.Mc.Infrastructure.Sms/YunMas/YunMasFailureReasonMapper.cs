@@ -5,6 +5,11 @@ namespace Masa.Mc.Infrastructure.Sms.YunMas;
 
 public static class YunMasFailureReasonMapper
 {
+    /// <summary>
+    /// 获取管理端展示用的失败原因。
+    /// 云MAS渠道命中字典：返回「中文说明 [原始错误码]」；未命中字典：返回原始错误码。
+    /// 非云MAS渠道：返回原始内容。空值返回空字符串。
+    /// </summary>
     public static string GetFailureReasonDisplay(string? reason, bool useFailureReasonMapping)
     {
         if (string.IsNullOrWhiteSpace(reason))
@@ -19,7 +24,7 @@ public static class YunMasFailureReasonMapper
         }
 
         return FailureReasonMap.TryGetValue(trimmed, out var description)
-            ? description
+            ? $"{description} [{trimmed}]"
             : trimmed;
     }
 
@@ -293,7 +298,7 @@ public static class YunMasFailureReasonMapper
             ["ID:0108"] = "该业务暂停服务。EC/SI下发的短信对应的业务状态为“暂停”或者“测试通过，未开通”等状态。",
             ["ID:0109"] = "该服务种类不存在",
             ["ID:0110"] = "该服务种类尚未开通",
-            ["ID:0111"] = "该业务尚未开通",
+            ["ID:0111"] = "消息内容超长/该业务尚未开通",
             ["ID:0112"] = "SP代码错误",
             ["ID:0113"] = "SP不存在。该EC/SI没有配置，或者配置未生效，此时对该EC/SI下发的短信，返回此应答。",
             ["ID:0114"] = "SP暂停服务",
@@ -599,7 +604,6 @@ public static class YunMasFailureReasonMapper
             ["MM:0000"] = "关机/短信超过省网关最大下发量而提交失败",
             ["MM:0064"] = "手机终端故障/超过网关最大提交数/内容含有违规信息，浙江运营商进行了拦截",
             ["MM:0174"] = "甘肃扩展屏蔽",
-            ["MM:9999"] = "其它错误",
             ["MN:0001"] = "空号/被垃圾短信平台拦截",
             ["MN:0009"] = "短信服务中心返回状态报告的状态值为REJECTD。所处的无线环境差导致。",
             ["MN:0011"] = "空号/停机/终端不支持短信功能",
@@ -694,7 +698,7 @@ public static class YunMasFailureReasonMapper
             ["R:00765"] = "异网 关机",
             ["R:00801"] = "异网 暂停服务/空号",
             ["R:00815"] = "异网 关机",
-            ["m2:0045-"] = "异网 运营商黑名单",
+            ["m2:0045-"] = "运营商黑名单，用户有退订过或投诉过", // 线上回执疑似带尾缀"-"，同 M2:0045
             ["R:00999"] = "异网 地区性电信限速导致发送失败",
             ["SUBFAIL"] = "因下游通道突发性问题，导致部分短信在下游通道提交至网关时失败",
             ["UNKNOWN"] = "暂无回执",
@@ -872,7 +876,7 @@ public static class YunMasFailureReasonMapper
             ["MM:1043"] = "签名编码与用户信息冲突",
             ["MM:1044"] = "触发研究院敏感词",
             ["MM:1045"] = "目的号码在订购黑名单中",
-            ["MM:9999"] = "其它错误（一般是网关响应超时）",
+            ["MM:9999"] = "其它错误（一般是网关响应超时）", // 错误码文档短信/彩信两节均定义此码，保留彩信节更具体的含义
             ["GW:-113"] = "消息内容超出允许发送的大小",
             ["GW:2004"] = "彩信大小超限",
             ["GW:4007"] = "认证失败，服务被拒绝。msg: Authority failed, Authority ip failed. IP鉴权异常。msg: VASPID doesn’t register! 核实企业代码（有误/BBOSS未开通业务）",
@@ -1103,6 +1107,35 @@ public static class YunMasFailureReasonMapper
             ["code:56"] = "连接数超限",
             ["code:57"] = "IP 绑定错误",
             ["code:117"] = "账号过期",
+
+            // 2026-12 错误码文档尾部补充 + 客服反馈
+            ["M2:0045"] = "运营商黑名单，用户有退订过或投诉过",
+            ["M2:0043"] = "30秒重发拦截",
+            ["M2:0046"] = "条数限制拦截",
+            ["M2:0057"] = "携号转网",
+            ["M2:0157"] = "携号转网", // 客服反馈确认为携号转网，错误码文档仅收录了 M2:0057
+            ["UN:1"] = "运营商黑名单，用户有退订过或投诉过",
+            ["UN:13"] = "号码终端停机/内容驳回",
+            ["UN:705"] = "空号",
+            ["U2:8"] = "空号/关机/停机",
+            ["R:00022"] = "运营商关键字拦截",
+            ["R：00022"] = "运营商关键字拦截", // 错误码文档原文为全角冒号，两种写法都收录
+            ["R:00017"] = "通道落地拦截",
+            ["R:00024"] = "关机",
+            ["R:00660"] = "下发时号码终端问题，关机，信号不好等",
+            ["R:00908"] = "关机/停机",
+            ["S:CHECK"] = "触及关键字失败",
+            ["S:DAY"] = "超流控失败",
+            ["S:BLACK"] = "黑名单",
+            ["S:KEYWD"] = "关键字失败",
+            ["RE:726"] = "关键字失败",
+            ["GB:0010"] = "关键词拦截",
+            ["TSBLACK"] = "黑名单失败",
+            ["LIMIT"] = "超频",
+            ["OVERDUE"] = "手机终端长时间异常超过72小时网关未回状态，系统自动转成过期状态",
+            ["100"] = "携号转网",
+            ["771"] = "空号/关机/停机",
+            ["2:12"] = "停机/关机",
             ["Retrieved"] = "发送成功"
         };
 }
