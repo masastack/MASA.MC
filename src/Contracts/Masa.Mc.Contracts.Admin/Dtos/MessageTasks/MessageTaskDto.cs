@@ -23,8 +23,6 @@ public class MessageTaskDto : AuditEntityDto<Guid, Guid>
 
     public ReceiverTypes ReceiverType { get; set; }
 
-    public MessageTaskSelectReceiverTypes SelectReceiverType { get; set; }
-
     public DateTimeOffset? SendTime { get; set; }
 
     public DateTimeOffset? ExpectSendTime { get; set; }

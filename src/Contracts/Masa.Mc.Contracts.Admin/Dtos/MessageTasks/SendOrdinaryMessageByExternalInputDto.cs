@@ -35,7 +35,6 @@ public class SendOrdinaryMessageByExternalInputDto
             IsDraft = false,
             IsEnabled = true,
             ReceiverType = dto.ReceiverType,
-            SelectReceiverType = MessageTaskSelectReceiverTypes.ManualSelection,
             Receivers = dto.Receivers.Select(x =>
             {
                 return new MessageTaskReceiverUpsertDto {

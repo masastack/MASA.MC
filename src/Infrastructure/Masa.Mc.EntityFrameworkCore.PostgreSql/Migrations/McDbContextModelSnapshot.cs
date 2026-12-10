@@ -579,9 +579,6 @@ namespace Masa.Mc.EntityFrameworkCore.PostgreSql.Migrations
                     b.Property<Guid>("SchedulerJobId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("SelectReceiverType")
-                        .HasColumnType("integer");
-
                     b.Property<string>("SendRules")
                         .IsRequired()
                         .HasColumnType("text");

@@ -14,8 +14,6 @@ public class MessageTaskService : ServiceBase
             builder.RequireAuthorization();
         };
         MapGet(GetListAsync, string.Empty);
-        MapGet(GenerateReceiverImportTemplateAsync);
-        MapGet(GetMessageTaskReceiverListAsync);
     }
 
     public async Task<PaginatedListDto<MessageTaskDto>> GetListAsync([FromQuery] Guid? channelId, [FromQuery] MessageEntityTypes? entityType, [FromQuery] bool? isDraft, [FromQuery] bool? isEnabled, [FromQuery] MessageTaskTimeTypes? timeType, [FromQuery] DateTime? startTime, [FromQuery] DateTime? endTime, [FromQuery] MessageTaskStatuses? status, [FromQuery] MessageTaskSources? source, [FromQuery] string systemId, [FromQuery] string channelCode = "", [FromQuery] string filter = "", [FromQuery] string sorting = "", [FromQuery] int page = 1, [FromQuery] int pagesize = 10)
@@ -100,48 +98,6 @@ public class MessageTaskService : ServiceBase
             var command = new DisableMessageTaskCommand(id);
             await _eventBus.PublishAsync(command);
         }
-    }
-
-    public async Task<byte[]> GenerateReceiverImportTemplateAsync(Guid? messageTemplatesId, ChannelTypes channelType)
-    {
-        var query = new GenerateReceiverImportTemplateQuery(messageTemplatesId, channelType);
-        await _eventBus.PublishAsync(query);
-        return query.Result;
-    }
-
-    public async Task<ImportResultDto<MessageTaskReceiverDto>> ImportReceiversAsync(ImportReceiversDto dto)
-    {
-        var command = new ImportReceiversCommand(dto);
-        await _eventBus.PublishAsync(command);
-        return command.Result;
-    }
-
-    public async Task<List<MessageTaskReceiverDto>> GetMessageTaskReceiverListAsync(IAuthClient authClient, [FromQuery] string filter = "")
-    {
-        var list = new List<MessageTaskReceiverDto>();
-        var subjectList = await authClient.SubjectService.GetListAsync(filter);
-        list.AddRange(subjectList.Select(x => new MessageTaskReceiverDto
-        {
-            SubjectId = x.SubjectId,
-            DisplayName = x.DisplayName ?? string.Empty,
-            Avatar = x.Avatar ?? string.Empty,
-            PhoneNumber = x.PhoneNumber ?? string.Empty,
-            Email = x.Email ?? string.Empty,
-            Type = (MessageTaskReceiverTypes)(int)x.SubjectType
-        }));
-
-        var receiverGroupInputDto = new GetReceiverGroupInputDto(filter, "", 1, 99);
-        var receiverGroupQuery = new GetReceiverGroupListQuery(receiverGroupInputDto);
-        await _eventBus.PublishAsync(receiverGroupQuery);
-        var receiverGroupList = receiverGroupQuery.Result.Result;
-        list.AddRange(receiverGroupList.Select(x => new MessageTaskReceiverDto
-        {
-            SubjectId = x.Id,
-            DisplayName = x.DisplayName,
-            Type = MessageTaskReceiverTypes.Group
-        }));
-
-        return list;
     }
 
     public async Task<long> ResolveReceiversCountAsync(List<MessageTaskReceiverDto> dto)

@@ -579,9 +579,6 @@ namespace Masa.Mc.EntityFrameworkCore.SqlServer.Migrations
                     b.Property<Guid>("SchedulerJobId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("SelectReceiverType")
-                        .HasColumnType("int");
-
                     b.Property<string>("SendRules")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
