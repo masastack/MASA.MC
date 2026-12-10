@@ -23,8 +23,6 @@ public class MessageTaskQueryModel : Entity<Guid>, ISoftDelete
 
     public ReceiverTypes ReceiverType { get; set; }
 
-    public MessageTaskSelectReceiverTypes SelectReceiverType { get; set; }
-
     public DateTimeOffset? SendTime { get; set; }
 
     public DateTimeOffset? ExpectSendTime { get; set; }

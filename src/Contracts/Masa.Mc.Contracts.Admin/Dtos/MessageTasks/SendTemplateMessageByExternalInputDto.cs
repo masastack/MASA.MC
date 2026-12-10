@@ -36,7 +36,6 @@ public class SendTemplateMessageByExternalInputDto
             IsDraft = false,
             IsEnabled = true,
             ReceiverType = dto.ReceiverType,
-            SelectReceiverType = MessageTaskSelectReceiverTypes.ManualSelection,
             Sign = dto.Sign,
             Receivers = dto.Receivers.Select(x =>
             {

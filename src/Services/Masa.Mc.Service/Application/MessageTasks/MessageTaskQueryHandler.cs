@@ -6,7 +6,6 @@ namespace Masa.Mc.Service.Admin.Application.MessageTasks;
 public class MessageTaskQueryHandler
 {
     private readonly IMcQueryContext _context;
-    private readonly ICsvExporter _exporter;
     private readonly IAuthClient _authClient;
     private readonly ITemplateRenderer _templateRenderer;
     private readonly II18n<DefaultResource> _i18n;
@@ -14,7 +13,6 @@ public class MessageTaskQueryHandler
     private readonly McQueryContext _queryContext;
 
     public MessageTaskQueryHandler(IMcQueryContext context
-        , ICsvExporter exporter
         , IAuthClient authClient
         , ITemplateRenderer templateRenderer
         , II18n<DefaultResource> i18n
@@ -22,7 +20,6 @@ public class MessageTaskQueryHandler
         , McQueryContext queryContext)
     {
         _context = context;
-        _exporter = exporter;
         _authClient = authClient;
         _templateRenderer = templateRenderer;
         _i18n = i18n;
@@ -178,33 +175,6 @@ public class MessageTaskQueryHandler
         return await Task.FromResult(condition);
     }
 
-    [EventHandler]
-    public async Task GenerateImportTemplateAsync(GenerateReceiverImportTemplateQuery query)
-    {
-        var template = await _context.MessageTemplateQueries.Include(x => x.Items).FirstOrDefaultAsync(x => x.Id == query.MessageTemplateId);
-        var record = new ExpandoObject();
-        var properties = GetReceiverImportDtoType(query.ChannelType).GetProperties();
-        foreach (var prop in properties)
-        {
-            var name = prop.Name;
-            var importAttribute = prop.GetCustomAttribute<Magicodes.ExporterAndImporter.Core.ImporterHeaderAttribute>();
-            if (importAttribute != null)
-            {
-                name = importAttribute.Name ?? prop.GetDisplayName() ?? prop.Name;
-            }
-            record.TryAdd(name, string.Empty);
-        }
-        if (template != null)
-        {
-            foreach (var item in template.Items)
-            {
-                record.TryAdd(item.Code, string.Empty);
-            }
-        }
-        var result = await _exporter.ExportDynamicHeaderAsByteArray(record);
-        query.Result = result;
-    }
-
     private async Task FillMessageTaskListDtos(List<MessageTaskDto> dtos)
     {
         var modifierUserIds = dtos.Where(x => x.Modifier != default).Select(x => x.Modifier).Distinct().ToArray();
@@ -220,21 +190,6 @@ public class MessageTaskQueryHandler
             var modifier = userInfos.FirstOrDefault(x => x.Id == item.Modifier);
             item.ModifierName = modifier?.RealDisplayName ?? string.Empty;
         }
-    }
-
-    private Type GetReceiverImportDtoType(ChannelTypes channelType)
-    {
-        return channelType switch
-        {
-            ChannelTypes.Sms => typeof(SmsReceiverImportDto),
-            ChannelTypes.Email => typeof(EmailReceiverImportDto),
-            ChannelTypes.WebsiteMessage => typeof(WebsiteMessageReceiverImportDto),
-            ChannelTypes.App => typeof(AppReceiverImportDto),
-            ChannelTypes.WeixinWork => typeof(WeixinWorkReceiverImportDto),
-            ChannelTypes.WeixinWorkWebhook => typeof(WeixinWorkReceiverImportDto),
-            ChannelTypes.WeixinMiniProgram => typeof(WeixinMiniProgramReceiverImportDto),
-            _ => throw new UserFriendlyException(errorCode: UserFriendlyExceptionCodes.UNKNOWN_CHANNEL_TYPE)
-        };
     }
 
     public async Task<string> GetMessageContentAsync(MessageEntityTypes entityType, Guid entityId)

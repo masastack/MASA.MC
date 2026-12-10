@@ -34,7 +34,6 @@ public class SendOrdinaryMessageByInternalInputDto
             IsDraft = false,
             IsEnabled = true,
             ReceiverType = dto.ReceiverType,
-            SelectReceiverType = MessageTaskSelectReceiverTypes.ManualSelection,
             Receivers = dto.Receivers.Select(x => (MessageTaskReceiverUpsertDto)x).ToList(),
             SendRules = dto.SendRules,
             MessageInfo = dto.MessageInfo,

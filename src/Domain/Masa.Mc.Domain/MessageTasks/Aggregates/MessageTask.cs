@@ -23,8 +23,6 @@ public class MessageTask : FullAggregateRoot<Guid, Guid>
 
     public ReceiverTypes ReceiverType { get; protected set; }
 
-    public MessageTaskSelectReceiverTypes SelectReceiverType { get; protected set; }
-
     public DateTimeOffset? SendTime { get; protected set; }
 
     public DateTimeOffset? ExpectSendTime { get; protected set; }
@@ -49,7 +47,7 @@ public class MessageTask : FullAggregateRoot<Guid, Guid>
 
     private MessageTask() { }
 
-    public MessageTask(string displayName, ChannelType? channelType, Guid? channelId, MessageEntityTypes entityType, Guid entityId, bool isDraft, string sign, ReceiverTypes receiverType, MessageTaskSelectReceiverTypes selectReceiverType, List<MessageTaskReceiver> receivers, MessageTaskSendingRule sendRules, MessageTaskSources source, ExtraPropertyDictionary extraProperties)
+    public MessageTask(string displayName, ChannelType? channelType, Guid? channelId, MessageEntityTypes entityType, Guid entityId, bool isDraft, string sign, ReceiverTypes receiverType, List<MessageTaskReceiver> receivers, MessageTaskSendingRule sendRules, MessageTaskSources source, ExtraPropertyDictionary extraProperties)
     {
         DisplayName = displayName;
         ChannelType = channelType;
@@ -58,7 +56,6 @@ public class MessageTask : FullAggregateRoot<Guid, Guid>
         EntityId = entityId;
         Sign = sign;
         SetDraft(isDraft);
-        SelectReceiverType = selectReceiverType;
         SetReceivers(receiverType, receivers);
         SendRules = sendRules;
         Status = MessageTaskStatuses.WaitSend;

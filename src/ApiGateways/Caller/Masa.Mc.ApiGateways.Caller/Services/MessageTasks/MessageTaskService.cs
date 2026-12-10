@@ -52,26 +52,6 @@ public class MessageTaskService : ServiceBase
         await PutAsync($"{id}/enabled/{isEnabled}", new { });
     }
 
-    public async Task<ImportResultDto<MessageTaskReceiverDto>> ImportReceiversAsync(ImportReceiversDto dto)
-    {
-        return await PostAsync<ImportReceiversDto, ImportResultDto<MessageTaskReceiverDto>>("ImportReceivers", dto) ?? new();
-    }
-
-    public async Task<byte[]> GenerateReceiverImportTemplateAsync(Guid? messageTemplatesId, ChannelTypes channelType)
-    {
-        var url = $"{nameof(GenerateReceiverImportTemplateAsync)}?channelType={channelType}";
-        if (messageTemplatesId.HasValue)
-        {
-            url += $"&messageTemplatesId={messageTemplatesId}";
-        }
-        return await GetAsync<byte[]>(url);
-    }
-
-    public async Task<List<MessageTaskReceiverDto>> GetMessageTaskReceiverListAsync(string filter = "")
-    {
-        return await GetAsync<List<MessageTaskReceiverDto>>($"{nameof(GetMessageTaskReceiverListAsync)}?filter={filter}");
-    }
-
     public async Task<long> ResolveReceiversCountAsync(List<MessageTaskReceiverDto> dto)
     {
         return await PostAsync<List<MessageTaskReceiverDto>, long>(nameof(ResolveReceiversCountAsync), dto);
