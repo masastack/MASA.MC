@@ -16,6 +16,7 @@ public class MessageTaskCommandHandler
     private readonly II18n<DefaultResource> _i18n;
     private readonly IMultiEnvironmentContext _multiEnvironmentContext;
     private readonly MessageTemplateDomainService _messageTemplateDomainService;
+    private readonly IChannelUserFinder _channelUserFinder;
 
     public MessageTaskCommandHandler(IMessageTaskRepository repository
         , IMessageTaskHistoryRepository messageTaskHistoryRepository
@@ -27,7 +28,8 @@ public class MessageTaskCommandHandler
         , IUnitOfWork unitOfWork
         , II18n<DefaultResource> i18n
         , IMultiEnvironmentContext multiEnvironmentContext
-        , MessageTemplateDomainService messageTemplateDomainService)
+        , MessageTemplateDomainService messageTemplateDomainService
+        , IChannelUserFinder channelUserFinder)
     {
         _repository = repository;
         _messageTaskHistoryRepository = messageTaskHistoryRepository;
@@ -40,6 +42,7 @@ public class MessageTaskCommandHandler
         _i18n = i18n;
         _multiEnvironmentContext = multiEnvironmentContext;
         _messageTemplateDomainService = messageTemplateDomainService;
+        _channelUserFinder = channelUserFinder;
     }
 
     [EventHandler]
@@ -67,7 +70,7 @@ public class MessageTaskCommandHandler
 
         await CheckDataIsExistsAsync(entity);
 
-        var receiverUsers = inputDto.ReceiverUsers.Adapt<List<MessageReceiverUser>>();
+        var receiverUsers = await GetTestReceiverUsersAsync(entity, inputDto.ReceiverUsers);
         var history = new MessageTaskHistory(entity.Id, receiverUsers, true);
         await _messageTaskHistoryRepository.AddAsync(history);
         await _unitOfWork.SaveChangesAsync();
@@ -221,6 +224,19 @@ public class MessageTaskCommandHandler
 
         var eto = channelType.GetSendSimpleMessageEvent(command.InputDto.ChannelUserIdentity, command.InputDto.ChannelCode, messageData, command.InputDto.Variables, command.InputDto.SystemId);
         await _eventBus.PublishAsync(eto);
+    }
+
+    private async Task<List<MessageReceiverUser>> GetTestReceiverUsersAsync(MessageTask entity, List<MessageReceiverUserDto> receiverDtos)
+    {
+        if (entity.Channel.Type != ChannelType.App)
+        {
+            return receiverDtos.Adapt<List<MessageReceiverUser>>();
+        }
+
+        var receivers = receiverDtos
+            .Select(x => new MessageTaskReceiver(x.UserId, string.Empty, MessageTaskReceiverTypes.User, x.Variables))
+            .ToList();
+        return (await _channelUserFinder.GetReceiverUsersAsync(entity.Channel, entity.Variables, receivers)).ToList();
     }
 
     private async Task CheckDataIsExistsAsync(MessageTask entity)
